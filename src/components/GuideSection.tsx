@@ -31,7 +31,9 @@ export function GuideSection() {
             TASTING & STORAGE GUIDE
           </p>
           <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold leading-snug text-[#2C1A12]">
-            가장 맛있게 즐기는 법 & 신선 배송 안내
+            가장 맛있게 즐기는 법 &amp;
+            <br className="sm:hidden" />{' '}
+            신선배송 안내
           </h2>
           <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#4A3429]">
             경화유와 보존제가 전혀 들어가지 않은 생초콜릿이기에 온도에 섬세하게 반응합니다. 세 가지 테이스팅 순서로 파베도씨의 가장 이상적인 멜팅 포인트를 경험해 보세요.

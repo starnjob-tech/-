@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
+import { OFFICIAL_STORES } from '../data/products';
 
 const NAV_LINKS = [
   { href: '#heritage', label: '브랜드 유래' },
@@ -14,10 +15,36 @@ interface NavbarProps {
 
 export function Navbar({ onNavigate }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [storeMenuOpen, setStoreMenuOpen] = useState(false);
+  const storeMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!storeMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (storeMenuRef.current && !storeMenuRef.current.contains(event.target as Node)) {
+        setStoreMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setStoreMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [storeMenuOpen]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, href: string) => {
     e.preventDefault();
     setMobileMenuOpen(false);
+    setStoreMenuOpen(false);
     onNavigate(href);
   };
 
@@ -55,16 +82,62 @@ export function Navbar({ onNavigate }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Right Primary Status / Action & Mobile Toggle */}
+        {/* Zone 3: Official Store Selector Dropdown & Mobile Toggle */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={(e) => handleLinkClick(e, '#contact')}
-            className="hidden sm:inline-flex items-center justify-center px-3.5 py-2 text-xs font-medium text-[#2C1A12] bg-[#F3ECE2] border border-[#C5A059]/45 rounded-sm hover:bg-[#C5A059]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            title="추후 온라인 결제 오픈 예정 · 현재 전화 및 제휴 문의를 통해 구입 가능합니다"
-          >
-            온라인 스토어 준비중
-          </button>
+          <div ref={storeMenuRef} className="relative hidden sm:block">
+            <button
+              type="button"
+              onClick={() => setStoreMenuOpen((prev) => !prev)}
+              aria-expanded={storeMenuOpen}
+              aria-haspopup="menu"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#2C1A12] bg-[#F3ECE2] border border-[#C5A059]/45 rounded-sm hover:bg-[#C5A059]/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>온라인 스토어 준비중</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-[#87662A] transition-transform duration-150 ${
+                  storeMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {storeMenuOpen && (
+              <div
+                role="menu"
+                aria-label="공식 입점 스토어 선택"
+                className="absolute right-0 mt-2 w-72 bg-[#FAF6F0] border border-[#C5A059]/45 rounded-sm shadow-xl p-3 z-50"
+              >
+                <p className="px-2 pb-2 text-[11px] leading-relaxed text-[#5C4438] border-b border-[#2C1A12]/10">
+                  자사 온라인 스토어는 준비 중입니다. 아래 공식 입점 스토어에서 바로 구매하실 수 있습니다.
+                </p>
+                <div className="mt-2 space-y-1.5">
+                  {OFFICIAL_STORES.map((store) => (
+                    <a
+                      key={store.id}
+                      href={store.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      onClick={() => setStoreMenuOpen(false)}
+                      className="flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-sm bg-[#FFFFFF] border border-[#2C1A12]/10 hover:border-[#C5A059] transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#2C1A12]">{store.name}</p>
+                        <p className="text-[11px] text-[#5C4438] truncate">{store.description}</p>
+                      </div>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#87662A]" />
+                    </a>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => handleLinkClick(e, '#contact')}
+                  className="mt-2 w-full py-2 text-center text-[11px] font-medium text-[#87662A] hover:text-[#2C1A12] border-t border-[#2C1A12]/10 transition-colors cursor-pointer"
+                >
+                  대량 주문·제휴 전화 문의하기
+                </button>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -94,13 +167,32 @@ export function Navbar({ onNavigate }: NavbarProps) {
               </a>
             ))}
           </nav>
-          <div className="mt-4 pt-1">
+
+          <div className="mt-4 pt-3 border-t border-[#2C1A12]/10 space-y-2">
+            <p className="text-[11px] font-medium text-[#5C4438]">
+              온라인 스토어 준비중 · 공식 입점몰 바로구매
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {OFFICIAL_STORES.map((store) => (
+                <a
+                  key={store.id}
+                  href={store.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 bg-[#FFFFFF] border border-[#C5A059]/50 px-3 py-2 text-xs font-semibold text-[#2C1A12] rounded-sm whitespace-nowrap"
+                >
+                  <span>{store.shortName}</span>
+                  <ExternalLink className="h-3 w-3 text-[#87662A]" />
+                </a>
+              ))}
+            </div>
             <button
               type="button"
               onClick={(e) => handleLinkClick(e, '#contact')}
               className="flex min-h-[44px] w-full items-center justify-center bg-[#2C1A12] px-4 py-2.5 text-xs font-medium text-[#FAF6F0] rounded-sm cursor-pointer"
             >
-              온라인 스토어 준비중 · 구입 및 제휴 문의하기
+              구입 및 제휴 직통 문의하기
             </button>
           </div>
         </div>

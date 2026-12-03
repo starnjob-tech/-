@@ -46,7 +46,9 @@ export function HeritageSection() {
             BRAND STORY & HERITAGE
           </p>
           <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold leading-snug text-[#2C1A12]">
-            타협 없는 원재료로 빚어낸 파베도씨의 시작과 철학
+            타협 없는 원재료로 빚어낸
+            <br className="sm:hidden" />{' '}
+            파베도씨의 시작과 철학
           </h2>
         </div>
 
@@ -58,7 +60,9 @@ export function HeritageSection() {
                 01 · 파베도씨의 유래
               </span>
               <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#2C1A12]">
-                2020년 수원 인계동에서 시작된 수제 가나슈
+                2020년 수원 인계동에서
+                <br className="sm:hidden" />{' '}
+                시작된 수제 가나슈
               </h3>
               <p className="mt-4 text-[15px] leading-[1.75] text-[#3F2B21]">
                 파베도씨는 2020년 수원 인계동의 작은 디저트 카페에서 직접 연구하고 개발한 수제 가나슈 레시피에서 출발했습니다. 화려한 기교나 첨가물에 기대지 않고, 오직 초콜릿 본연의 깊고 매끄러운 풍미 하나에만 집중하기 위해 탄생한 프리미엄 파베초콜릿 전문 브랜드입니다.
@@ -84,7 +88,9 @@ export function HeritageSection() {
                 </span>
               </div>
               <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#FAF6F0]">
-                수원화성의 축조미와 정조대왕의 서사를 담다
+                수원화성의 축조미와
+                <br className="sm:hidden" />{' '}
+                정조대왕의 서사를 담다
               </h3>
               <p className="mt-4 text-[15px] leading-[1.75] text-[#E6DDD1]">
                 ‘파베도씨 화성’은 유네스코 세계문화유산 수원화성의 유려한 벽돌 축조미와 정조대왕·의빈 성씨의 애틋한 서사에서 영감을 받아 탄생했습니다. 한국 고유의 미학과 정교한 유러피안 가나슈 기법을 결합해 귀빈 선물 및 문화 기프트의 품격을 높인 시그니처 컬렉션입니다.

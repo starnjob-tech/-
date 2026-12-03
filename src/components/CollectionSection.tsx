@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import {
   CATEGORY_TABS,
+  OFFICIAL_STORES,
   PRODUCTS,
   type CategoryFilter,
   type Product,
@@ -119,6 +120,43 @@ export function CollectionSection({ onSelectProduct }: CollectionSectionProps) {
               </button>
             </article>
           ))}
+        </div>
+
+        {/* Official Online Store Selection Bar (Naver Smart Store & Coupang) */}
+        <div className="mt-12 bg-[#FAF6F0] border border-[#C5A059]/40 rounded-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold tracking-[0.12em] text-[#87662A]">
+              OFFICIAL ONLINE STORES
+            </p>
+            <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#2C1A12]">
+              공식 온라인 입점 스토어 바로가기
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#4A3429]">
+              자사 직접 판매 온라인 스토어는 현재 준비 중입니다. 개인 구매를 원하시는 고객님께서는 파베도씨가 공식 입점해 있는 네이버 스마트스토어 또는 쿠팡을 선택해 바로 주문하실 수 있습니다.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0 lg:min-w-[420px]">
+            {OFFICIAL_STORES.map((store) => (
+              <a
+                key={store.id}
+                href={store.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex min-h-[56px] items-center justify-between gap-4 bg-[#2C1A12] text-[#FAF6F0] border border-[#2C1A12] px-5 py-3.5 rounded-sm hover:bg-[#3D251A] hover:border-[#C5A059] transition-colors"
+              >
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-medium text-[#C5A059]">
+                    {store.id === 'naver' ? 'NAVER SMART STORE' : 'COUPANG BRAND SHOP'}
+                  </span>
+                  <span className="mt-0.5 block text-sm font-semibold whitespace-nowrap">
+                    {store.name}
+                  </span>
+                </div>
+                <ExternalLink className="h-4 w-4 shrink-0 text-[#C5A059] transition-transform group-hover:translate-x-0.5" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </section>

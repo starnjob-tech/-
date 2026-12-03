@@ -48,7 +48,9 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </p>
 
               <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.28] tracking-[-0.015em] text-[#FAF6F0]">
-                입안에서 천천히 녹아내리는 100% 카카오버터의 깊이, 파베도씨
+                입안에서 천천히 녹아내리는 100% 카카오
+                <br />
+                버터의 깊이, 파베도씨
               </h1>
 
               <p className="mt-5 text-base sm:text-[17px] leading-[1.7] text-[#E6DDD1] max-w-xl">

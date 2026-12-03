@@ -425,9 +425,9 @@ export const TASTING_STEPS: TastingStep[] = [
   {
     step: 'STEP 01',
     title: '신선한 냉장 보관',
-    metric: '0 ~ 5℃ 보관',
+    metric: '-18℃ 냉동 · 섭취 전 냉장',
     description:
-      '보존제와 경화유를 넣지 않은 생초콜릿이므로 수령 즉시 냉장(0~5℃) 보관하여 가나슈 본연의 탄력과 풍미를 유지해 주세요.',
+      '보존제와 경화유를 넣지 않은 생초콜릿이므로 수령 즉시 냉동(-18℃ 내외) 보관하시다 섭취 전 냉장 보관하시어 가나슈 본연의 탄력과 풍미를 유지해 주세요.',
   },
   {
     step: 'STEP 02',
@@ -442,6 +442,31 @@ export const TASTING_STEPS: TastingStep[] = [
     metric: '커피 · 홍차 · 위스키',
     description:
       '따뜻한 아메리카노는 다크 카카오의 묵직함을, 깊게 우린 홍차는 밀크·말차의 향미를, 싱글몰트 위스키는 가나슈의 여운을 한층 풍성하게 이끌어 줍니다.',
+  },
+];
+
+export interface OfficialStoreLink {
+  id: 'naver' | 'coupang';
+  name: string;
+  shortName: string;
+  description: string;
+  url: string;
+}
+
+export const OFFICIAL_STORES: OfficialStoreLink[] = [
+  {
+    id: 'naver',
+    name: '네이버 스마트스토어',
+    shortName: '네이버쇼핑 구매',
+    description: '파베도씨 공식 스마트스토어에서 바로 주문',
+    url: 'https://smartstore.naver.com/pavedossi',
+  },
+  {
+    id: 'coupang',
+    name: '쿠팡 공식 브랜드샵',
+    shortName: '쿠팡에서 구매',
+    description: '쿠팡 파베도씨 공식 입점 스토어 바로가기',
+    url: 'https://shop.coupang.com/A01549327?category=190560&platform=p&brandId=0&source=brandstore_sdp_atf&pid=8665835880&viid=94065491059&ocid=23713007',
   },
 ];
 
