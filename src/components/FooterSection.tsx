@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Check, Copy, MapPin, Phone, Share2 } from 'lucide-react';
+import { Check, Copy, MapPin, Phone, QrCode, Share2 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/products';
+import { QrCodeModal } from './QrCodeModal';
 
 export function FooterSection() {
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   const handleCopyAccount = async () => {
     try {
@@ -77,12 +79,12 @@ export function FooterSection() {
               </div>
             </div>
 
-            {/* Share Brand Page Button */}
-            <div className="mt-6">
+            {/* Share Brand Page & QR Code Buttons */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleShareLink}
-                className="inline-flex min-h-[44px] items-center gap-2 border border-[#FAF6F0]/20 px-4 py-2 text-xs font-medium text-[#FAF6F0] rounded-sm hover:bg-[#FAF6F0]/10 transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 border border-[#FAF6F0]/20 px-4 py-2 text-xs font-medium text-[#FAF6F0] rounded-sm hover:bg-[#FAF6F0]/10 transition-colors whitespace-nowrap cursor-pointer"
               >
                 {copiedLink ? (
                   <>
@@ -95,6 +97,15 @@ export function FooterSection() {
                     <span>거래처·고객 전달용 링크 복사</span>
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setQrModalOpen(true)}
+                className="inline-flex min-h-[44px] items-center gap-2 border border-[#C5A059]/45 bg-[#2C1A12] px-4 py-2 text-xs font-medium text-[#FAF6F0] rounded-sm hover:border-[#C5A059] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <QrCode className="h-3.5 w-3.5 text-[#C5A059]" />
+                <span>명함·인쇄용 QR 코드</span>
               </button>
             </div>
           </div>
@@ -181,6 +192,8 @@ export function FooterSection() {
           <span>온라인 스토어 및 회원 서비스 추후 오픈 예정</span>
         </div>
       </div>
+
+      <QrCodeModal isOpen={qrModalOpen} onClose={() => setQrModalOpen(false)} />
     </footer>
   );
 }
