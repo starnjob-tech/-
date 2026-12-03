@@ -1,0 +1,6 @@
+{
+  "name": "파베도씨 (PAVEDOSSI) — 프리미엄 수제 파베초콜릿 공식 브랜드 안내",
+  "description": "100% 카카오버터와 프랑스산 유크림으로 완성한 프리미엄 수제 파베초콜릿 브랜드 파베도씨(PAVEDOSSI) 및 파베도씨 화성 에디션 공식 카탈로그.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

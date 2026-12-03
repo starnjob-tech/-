@@ -1,0 +1,156 @@
+import { useEffect } from 'react';
+import { PhoneCall, X } from 'lucide-react';
+import type { Product } from '../data/products';
+import { ProductVisual } from './ProductVisual';
+
+interface ProductDetailModalProps {
+  product: Product | null;
+  onClose: () => void;
+  onInquire: () => void;
+}
+
+export function ProductDetailModal({ product, onClose, onInquire }: ProductDetailModalProps) {
+  useEffect(() => {
+    if (!product) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [product, onClose]);
+
+  if (!product) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-modal-title"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E110B]/70 backdrop-blur-[2px] p-0 sm:p-4 lg:p-6"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#FAF6F0] text-[#2C1A12] border border-[#C5A059]/35 rounded-t-md sm:rounded-sm shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Modal Header Bar */}
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-[#FAF6F0]/95 backdrop-blur-sm border-b border-[#2C1A12]/10 px-5 sm:px-7 py-3.5">
+          <div className="flex items-center gap-2 text-xs text-[#87662A] font-medium">
+            <span>{product.categoryLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">{product.sku}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="상세 정보 창 닫기"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-[#2C1A12] hover:bg-[#2C1A12]/8 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Main Modal Body */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-5 sm:p-7">
+          {/* Left Column: Product Imagery & Spec */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="overflow-hidden rounded-sm border border-[#2C1A12]/10">
+              <ProductVisual product={product} />
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-[#2C1A12]/10 space-y-2 text-xs text-[#4A3429]">
+              <div className="flex justify-between gap-4">
+                <span className="text-[#6E5649] shrink-0">구성 및 규격</span>
+                <span className="text-right font-medium text-[#2C1A12]">{product.packageSpec}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#6E5649] shrink-0">추천 페어링</span>
+                <span className="text-right font-medium text-[#2C1A12]">{product.pairingNote}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Detailed Ingredients, Story & Storage Tips */}
+          <div className="lg:col-span-7 flex flex-col justify-between">
+            <div>
+              <p className="font-[family-name:var(--font-display)] text-xs tracking-[0.12em] text-[#87662A]">
+                {product.englishName}
+              </p>
+              <h2
+                id="product-modal-title"
+                className="mt-1 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-semibold leading-snug text-[#2C1A12]"
+              >
+                {product.name}
+              </h2>
+
+              <p className="mt-4 text-sm sm:text-[15px] leading-[1.75] text-[#3F2B21]">
+                {product.fullDescription}
+              </p>
+
+              {/* Hairline Divided Specifications */}
+              <div className="mt-6 border-t border-[#2C1A12]/12 divide-y divide-[#2C1A12]/10">
+                <div className="py-3.5">
+                  <h3 className="text-xs font-semibold tracking-wide text-[#87662A]">
+                    원재료 특징
+                  </h3>
+                  <p className="mt-1.5 text-sm text-[#2C1A12] leading-relaxed">
+                    {product.ingredientsSummary}
+                  </p>
+                  <ul className="mt-2 space-y-1 text-xs text-[#4A3429]">
+                    {product.originDetails.map((detail) => (
+                      <li key={detail} className="flex items-start gap-2">
+                        <span aria-hidden="true" className="text-[#C5A059] mt-0.5">·</span>
+                        <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="py-3.5">
+                  <h3 className="text-xs font-semibold tracking-wide text-[#87662A]">
+                    냉장 보관 및 섭취 팁
+                  </h3>
+                  <p className="mt-1.5 text-sm text-[#2C1A12] leading-relaxed">
+                    {product.storageTip}
+                  </p>
+                  <p className="mt-1 text-sm text-[#4A3429] leading-relaxed">
+                    {product.tastingTip}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Modal Action Row */}
+            <div className="mt-6 pt-5 border-t border-[#2C1A12]/12 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button
+                type="button"
+                onClick={onInquire}
+                className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 bg-[#2C1A12] px-5 py-3 text-sm font-medium text-[#FAF6F0] rounded-sm hover:bg-[#3D251A] transition-colors cursor-pointer"
+              >
+                <PhoneCall className="h-4 w-4 text-[#C5A059]" />
+                <span>구입·단체 답례품 문의하기</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex min-h-[46px] items-center justify-center border border-[#2C1A12]/20 px-5 py-3 text-sm font-medium text-[#2C1A12] rounded-sm hover:bg-[#2C1A12]/5 transition-colors cursor-pointer"
+              >
+                목록으로 돌아가기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
