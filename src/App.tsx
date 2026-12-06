@@ -6,8 +6,10 @@ import { HeritageSection } from './components/HeritageSection';
 import { CollectionSection } from './components/CollectionSection';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { GuideSection } from './components/GuideSection';
+import { InquirySection } from './components/InquirySection';
 import { FooterSection } from './components/FooterSection';
 import { MobileQuickBar } from './components/MobileQuickBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -27,30 +29,33 @@ export default function App() {
   const handleInquireFromModal = useCallback(() => {
     setSelectedProduct(null);
     setTimeout(() => {
-      handleNavigate('#contact');
+      handleNavigate('#inquiry');
     }, 80);
   }, [handleNavigate]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2C1A12]">
-      <Navbar onNavigate={handleNavigate} />
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2C1A12]">
+        <Navbar onNavigate={handleNavigate} />
 
-      <main className="flex-1">
-        <HeroSection onNavigate={handleNavigate} />
-        <HeritageSection />
-        <CollectionSection onSelectProduct={setSelectedProduct} />
-        <GuideSection />
-      </main>
+        <main className="flex-1">
+          <HeroSection onNavigate={handleNavigate} />
+          <HeritageSection />
+          <CollectionSection onSelectProduct={setSelectedProduct} />
+          <GuideSection />
+          <InquirySection />
+        </main>
 
-      <FooterSection />
+        <FooterSection />
 
-      <MobileQuickBar onNavigate={handleNavigate} />
+        <MobileQuickBar onNavigate={handleNavigate} />
 
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onInquire={handleInquireFromModal}
-      />
-    </div>
+        <ProductDetailModal
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
+          onInquire={handleInquireFromModal}
+        />
+      </div>
+    </ErrorBoundary>
   );
 }

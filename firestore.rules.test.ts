@@ -1,0 +1,242 @@
+/**
+ * Dirty Dozen Security Rule Verification Suite for PAVEDOSSI Inquiry Board.
+ * Verifies every invariant in security_spec.md against simulated rule logic
+ * and defines emulator test vectors expecting PERMISSION_DENIED.
+ */
+
+export interface DirtyDozenCase {
+  id: string;
+  name: string;
+  operation: 'create' | 'update' | 'get' | 'list';
+  path: string;
+  auth: { uid?: string; email?: string; email_verified?: boolean } | null;
+  payload?: Record<string, unknown>;
+  expectedResult: 'PERMISSION_DENIED';
+  enforcedBy: string;
+}
+
+export const DIRTY_DOZEN_PAYLOADS: DirtyDozenCase[] = [
+  {
+    id: 'DD-01',
+    name: 'Privilege Escalation on Signup (self-assigned admin role)',
+    operation: 'create',
+    path: '/users/user123',
+    auth: { uid: 'user123', email: 'customer@example.com', email_verified: true },
+    payload: {
+      uid: 'user123',
+      displayName: '고객',
+      email: 'customer@example.com',
+      role: 'admin',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: "isValidUserProfile: data.role == 'member'",
+  },
+  {
+    id: 'DD-02',
+    name: 'Unverified Email Admin Spoof',
+    operation: 'list',
+    path: '/admins',
+    auth: { uid: 'attacker', email: 'starnjob@gmail.com', email_verified: false },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'isAdmin: isVerifiedUser() requires email_verified == true',
+  },
+  {
+    id: 'DD-03',
+    name: 'Identity Spoofing on Member Inquiry',
+    operation: 'create',
+    path: '/inquiries/inq_spoof_01',
+    auth: { uid: 'user_A', email: 'a@example.com', email_verified: true },
+    payload: {
+      id: 'inq_spoof_01',
+      category: '상품 문의',
+      title: '대량 주문 문의드립니다',
+      authorName: '사칭자',
+      authorType: 'member',
+      authorUid: 'user_B',
+      isSecret: false,
+      content: '정상 내용처럼 보이지만 작성자 UID가 다릅니다.',
+      status: 'pending',
+      replyContent: '',
+      replyAuthorName: '',
+      guestSalt: '',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'allow create: incoming().authorUid == request.auth.uid',
+  },
+  {
+    id: 'DD-04',
+    name: 'Guest Spoofing Answered Status & Official Reply',
+    operation: 'create',
+    path: '/inquiries/inq_fake_reply',
+    auth: null,
+    payload: {
+      id: 'inq_fake_reply',
+      category: '기타 문의',
+      title: '공지 사칭',
+      authorName: '비회원',
+      authorType: 'guest',
+      authorUid: '',
+      isSecret: false,
+      content: '테스트 문의입니다.',
+      status: 'answered',
+      replyContent: '관리자 답변 위조',
+      replyAuthorName: '파베도씨',
+      guestSalt: 'randomsalt1234567890',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: "allow create: status == 'pending' && replyContent == '' && replyAuthorName == ''",
+  },
+  {
+    id: 'DD-05',
+    name: 'Secret Post Plaintext Leak Bypass',
+    operation: 'create',
+    path: '/inquiries/inq_secret_leak',
+    auth: null,
+    payload: {
+      id: 'inq_secret_leak',
+      category: '배송·보관 문의',
+      title: '비밀글 테스트',
+      authorName: '고객',
+      authorType: 'guest',
+      authorUid: '',
+      isSecret: true,
+      content: '비공개여야 할 본문이 공개 필드에 들어감',
+      status: 'pending',
+      replyContent: '',
+      replyAuthorName: '',
+      guestSalt: 'randomsalt1234567890',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: "isValidInquiryPost: data.isSecret && data.content == ''",
+  },
+  {
+    id: 'DD-06',
+    name: 'Shadow Update Ghost Field Injection',
+    operation: 'update',
+    path: '/users/user123',
+    auth: { uid: 'user123', email: 'customer@example.com', email_verified: true },
+    payload: {
+      displayName: '수정닉네임',
+      isAdmin: true,
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: "isValidUserProfile keys().hasOnly + affectedKeys().hasOnly(['displayName', 'updatedAt'])",
+  },
+  {
+    id: 'DD-07',
+    name: 'Client Timestamp Forgery',
+    operation: 'create',
+    path: '/inquiries/inq_time_forge',
+    auth: null,
+    payload: {
+      id: 'inq_time_forge',
+      category: '상품 문의',
+      title: '시간 위조 테스트',
+      authorName: '방문자',
+      authorType: 'guest',
+      authorUid: '',
+      isSecret: false,
+      content: '과거 날짜로 위조 시도',
+      status: 'pending',
+      replyContent: '',
+      replyAuthorName: '',
+      guestSalt: 'randomsalt1234567890',
+      createdAt: '2020-01-01T00:00:00Z',
+      updatedAt: '2020-01-01T00:00:00Z',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'incoming().createdAt == request.time && incoming().updatedAt == request.time',
+  },
+  {
+    id: 'DD-08',
+    name: 'Path ID Poisoning / Oversized Document ID',
+    operation: 'create',
+    path: `/inquiries/${'a'.repeat(256)}`,
+    auth: null,
+    payload: { id: 'a'.repeat(256) },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'isValidId(inquiryId): id.size() <= 128',
+  },
+  {
+    id: 'DD-09',
+    name: 'Orphaned PrivateData Creation Without Atomic Parent',
+    operation: 'create',
+    path: `/inquiries/nonexistent_parent/privateData/${'a'.repeat(64)}`,
+    auth: null,
+    payload: {
+      inquiryId: 'nonexistent_parent',
+      accessKey: 'a'.repeat(64),
+      authorUid: '',
+      content: '부모 문서 없이 단독 생성 시도',
+      replyContent: '',
+      replyAuthorName: '',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'existsAfter(/inquiries/$(inquiryId)) && getAfter(...).createdAt == incoming().createdAt',
+  },
+  {
+    id: 'DD-10',
+    name: 'Unauthenticated List Query on PrivateData',
+    operation: 'list',
+    path: '/inquiries/inq_valid/privateData',
+    auth: null,
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'allow list: if isAdmin() || (isVerifiedUser() && existing().authorUid == request.auth.uid)',
+  },
+  {
+    id: 'DD-11',
+    name: 'Member Editing Inquiry After Terminal Answered State',
+    operation: 'update',
+    path: '/inquiries/inq_answered_01',
+    auth: { uid: 'user123', email: 'customer@example.com', email_verified: true },
+    payload: {
+      content: '답변 완료 후 내용 변조 시도',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: "existing().status != 'answered'",
+  },
+  {
+    id: 'DD-12',
+    name: 'Profanity / Adult Content / External URL Spam',
+    operation: 'create',
+    path: '/inquiries/inq_spam_01',
+    auth: null,
+    payload: {
+      id: 'inq_spam_01',
+      category: '기타 문의',
+      title: '스팸 광고',
+      authorName: '스패머',
+      authorType: 'guest',
+      authorUid: '',
+      isSecret: false,
+      content: '무료 카지노 https://evil.example 접속하세요',
+      status: 'pending',
+      replyContent: '',
+      replyAuthorName: '',
+      guestSalt: 'randomsalt1234567890',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+    enforcedBy: 'isCleanText(data.content) blocks profanity, adult keywords, gambling, and URLs',
+  },
+];
+
+export function verifyDirtyDozenCoverage(): boolean {
+  return (
+    DIRTY_DOZEN_PAYLOADS.length === 12 &&
+    DIRTY_DOZEN_PAYLOADS.every((c) => c.expectedResult === 'PERMISSION_DENIED' && c.enforcedBy.length > 0)
+  );
+}

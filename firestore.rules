@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHex64(token) {
+      return token is string && token.size() == 64 && token.matches('^[a-f0-9]{64}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'starnjob@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isCleanText(text) {
+      return text is string &&
+        !(text.matches('(?is).*(씨발|시발|ㅅㅂ|ㅂㅅ|병신|개새끼|존나|좆|창녀|성매매|성인용품|야동|자위|보지|자지|섹스|폰섹|조건만남|출장안마|오피녀|바카라|카지노|토토사이트|https?://|www\\.).*'));
+    }
+
+    // 3. Entity Validation Helpers
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        isCleanText(data.displayName) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.role is string && data.role == 'member' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedAt']) &&
+        data.uid is string && data.uid == adminId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidInquiryPost(data, inquiryId) {
+      return data.keys().hasAll([
+          'id', 'category', 'title', 'authorName', 'authorType', 'authorUid',
+          'isSecret', 'content', 'status', 'replyContent', 'replyAuthorName',
+          'guestSalt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'category', 'title', 'authorName', 'authorType', 'authorUid',
+          'isSecret', 'content', 'status', 'replyContent', 'replyAuthorName',
+          'guestSalt', 'createdAt', 'updatedAt', 'repliedAt'
+        ]) &&
+        data.id is string && isValidId(data.id) && data.id == inquiryId &&
+        data.category is string &&
+        data.category in ['상품 문의', '단체·기업 답례품', '배송·보관 문의', '기타 문의'] &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        isCleanText(data.title) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+        isCleanText(data.authorName) &&
+        data.authorType is string && data.authorType in ['member', 'guest'] &&
+        data.authorUid is string && data.authorUid.size() <= 128 &&
+        data.isSecret is bool &&
+        data.content is string && data.content.size() <= 2000 &&
+        (
+          (!data.isSecret && data.content.size() >= 2 && isCleanText(data.content)) ||
+          (data.isSecret && data.content == '')
+        ) &&
+        data.status is string && data.status in ['pending', 'answered'] &&
+        data.replyContent is string && data.replyContent.size() <= 2000 &&
+        (!data.isSecret || data.replyContent == '') &&
+        data.replyAuthorName is string && data.replyAuthorName.size() <= 40 &&
+        data.guestSalt is string && data.guestSalt.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!('repliedAt' in data) || data.repliedAt is timestamp);
+    }
+
+    function isValidPrivateData(data, inquiryId, accessKey) {
+      return data.keys().hasAll([
+          'inquiryId', 'accessKey', 'authorUid', 'content',
+          'replyContent', 'replyAuthorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'inquiryId', 'accessKey', 'authorUid', 'content',
+          'replyContent', 'replyAuthorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.inquiryId is string && data.inquiryId == inquiryId && isValidId(data.inquiryId) &&
+        data.accessKey is string && data.accessKey == accessKey && isValidHex64(data.accessKey) &&
+        data.authorUid is string && data.authorUid.size() <= 128 &&
+        data.content is string && data.content.size() >= 2 && data.content.size() <= 2000 &&
+        isCleanText(data.content) &&
+        data.replyContent is string && data.replyContent.size() <= 2000 &&
+        data.replyAuthorName is string && data.replyAuthorName.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Connection Health Check Document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // 5. Customer Member Profiles (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid);
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isOwner(userId) &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
+          isAdmin()
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 6. Administrator Registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(adminId) &&
+        isAdmin() &&
+        isValidAdminRecord(incoming(), adminId) &&
+        incoming().grantedAt == request.time;
+
+      allow update: if isValidId(adminId) &&
+        isAdmin() &&
+        isValidAdminRecord(incoming(), adminId) &&
+        incoming().uid == existing().uid &&
+        incoming().grantedAt == existing().grantedAt;
+
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // 7. Customer Inquiry Board
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId);
+      allow list: if isAdmin() || (
+        existing().createdAt >= timestamp.date(2020, 1, 1) &&
+        request.query.limit <= 100
+      );
+
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiryPost(incoming(), inquiryId) &&
+        incoming().status == 'pending' &&
+        incoming().replyContent == '' &&
+        incoming().replyAuthorName == '' &&
+        !('repliedAt' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (isVerifiedUser() &&
+            incoming().authorType == 'member' &&
+            incoming().authorUid == request.auth.uid &&
+            incoming().guestSalt == '') ||
+          (!isSignedIn() &&
+            incoming().authorType == 'guest' &&
+            incoming().authorUid == '' &&
+            incoming().guestSalt.size() >= 16 &&
+            incoming().guestSalt.size() <= 64)
+        );
+
+      allow update: if isValidId(inquiryId) &&
+        isValidInquiryPost(incoming(), inquiryId) &&
+        incoming().id == existing().id &&
+        incoming().authorType == existing().authorType &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().guestSalt == existing().guestSalt &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'category', 'title', 'content', 'isSecret', 'status',
+              'replyContent', 'replyAuthorName', 'repliedAt', 'updatedAt'
+            ]) &&
+            (incoming().status != 'answered' ||
+              ('repliedAt' in incoming() && incoming().repliedAt is timestamp))) ||
+          (isVerifiedUser() &&
+            existing().authorType == 'member' &&
+            existing().authorUid == request.auth.uid &&
+            existing().status != 'answered' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'category', 'title', 'content', 'isSecret', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if isValidId(inquiryId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().authorType == 'member' && existing().authorUid == request.auth.uid)
+      );
+
+      // 8. Secret Inquiry Body & Reply Subcollection (Master Gate + Salted SHA-256 Token)
+      match /privateData/{accessKey} {
+        allow get: if isValidId(inquiryId) &&
+          isValidHex64(accessKey) &&
+          exists(/databases/$(database)/documents/inquiries/$(inquiryId)) && (
+            isAdmin() ||
+            (get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorType == 'member' &&
+              isVerifiedUser() &&
+              get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorUid == request.auth.uid) ||
+            (get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorType == 'guest' &&
+              (resource == null || resource.data.accessKey == accessKey))
+          );
+
+        allow list: if isAdmin() ||
+          (isVerifiedUser() && existing().authorUid == request.auth.uid);
+
+        allow create: if isValidId(inquiryId) &&
+          isValidHex64(accessKey) &&
+          isValidPrivateData(incoming(), inquiryId, accessKey) &&
+          incoming().replyContent == '' &&
+          incoming().replyAuthorName == '' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/inquiries/$(inquiryId)) &&
+          getAfter(/databases/$(database)/documents/inquiries/$(inquiryId)).data.createdAt == incoming().createdAt &&
+          getAfter(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorUid == incoming().authorUid && (
+            (isVerifiedUser() &&
+              incoming().authorUid == request.auth.uid &&
+              getAfter(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorType == 'member') ||
+            (!isSignedIn() &&
+              incoming().authorUid == '' &&
+              getAfter(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorType == 'guest')
+          );
+
+        allow update: if isValidId(inquiryId) &&
+          isValidHex64(accessKey) &&
+          isValidPrivateData(incoming(), inquiryId, accessKey) &&
+          exists(/databases/$(database)/documents/inquiries/$(inquiryId)) &&
+          incoming().inquiryId == existing().inquiryId &&
+          incoming().accessKey == existing().accessKey &&
+          incoming().authorUid == existing().authorUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            (isAdmin() &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'content', 'replyContent', 'replyAuthorName', 'updatedAt'
+              ])) ||
+            (isVerifiedUser() &&
+              existing().authorUid == request.auth.uid &&
+              get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.status != 'answered' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt'])) ||
+            (get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.authorType == 'guest' &&
+              get(/databases/$(database)/documents/inquiries/$(inquiryId)).data.status != 'answered' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']))
+          );
+
+        allow delete: if isValidId(inquiryId) &&
+          isValidHex64(accessKey) && (
+            isAdmin() ||
+            (isVerifiedUser() && existing().authorUid == request.auth.uid)
+          );
+      }
+    }
+  }
+}

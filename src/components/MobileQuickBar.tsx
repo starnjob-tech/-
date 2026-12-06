@@ -21,11 +21,11 @@ export function MobileQuickBar({ onNavigate }: MobileQuickBarProps) {
         </button>
         <button
           type="button"
-          onClick={() => onNavigate('#contact')}
+          onClick={() => onNavigate('#inquiry')}
           className="flex flex-1 items-center justify-center gap-1.5 px-3 text-xs font-semibold text-[#C5A059] active:bg-[#FAF6F0]/10 whitespace-nowrap cursor-pointer"
         >
           <PhoneCall className="h-3.5 w-3.5" />
-          <span>구입·제휴 문의</span>
+          <span>문의 게시판</span>
         </button>
       </div>
     </div>

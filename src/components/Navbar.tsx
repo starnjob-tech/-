@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { href: '#heritage', label: '브랜드 유래' },
   { href: '#collection', label: '컬렉션 안내' },
   { href: '#guide', label: '보관·섭취 가이드' },
+  { href: '#inquiry', label: '문의 게시판' },
   { href: '#contact', label: '회사 소개' },
 ];
 

@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer profile stored strictly per user with PII isolation.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "InquiryPost": {
+      "title": "InquiryPost",
+      "description": "Customer inquiry board post metadata and public content or masked secret stub.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["상품 문의", "단체·기업 답례품", "배송·보관 문의", "기타 문의"],
+          "maxLength": 30
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "authorType": {
+          "type": "string",
+          "enum": ["member", "guest"],
+          "maxLength": 16
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isSecret": {
+          "type": "boolean"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "answered"],
+          "maxLength": 16
+        },
+        "replyContent": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "replyAuthorName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "guestSalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repliedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "title",
+        "authorName",
+        "authorType",
+        "authorUid",
+        "isSecret",
+        "content",
+        "status",
+        "replyContent",
+        "replyAuthorName",
+        "guestSalt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InquiryPrivateData": {
+      "title": "InquiryPrivateData",
+      "description": "Protected inquiry body and admin reply keyed by salted SHA-256 access token.",
+      "type": "object",
+      "properties": {
+        "inquiryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "content": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2000
+        },
+        "replyContent": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "replyAuthorName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "inquiryId",
+        "accessKey",
+        "authorUid",
+        "content",
+        "replyContent",
+        "replyAuthorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer member profiles readable and writable only by the owner or an admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator role documents readable only by admins."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/InquiryPost" },
+      "description": "Customer inquiry board posts with public metadata and optional public body."
+    },
+    "/inquiries/{inquiryId}/privateData/{accessKey}": {
+      "schema": { "$ref": "#/entities/InquiryPrivateData" },
+      "description": "Secret inquiry body and reply protected by salted SHA-256 accessKey, owner UID, or admin role."
+    }
+  }
+}
