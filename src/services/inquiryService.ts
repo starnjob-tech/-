@@ -61,17 +61,35 @@ export interface InquiryPrivateData {
   updatedAt: Timestamp | null;
 }
 
+const inFlightProfileSync = new Map<string, Promise<void>>();
+
 export async function ensureUserProfile(user: User, preferredDisplayName?: string): Promise<void> {
   if (!user.emailVerified || !user.email) return;
-  const userPath = `users/${user.uid}`;
-  try {
-    const userRef = doc(db, 'users', user.uid);
-    const snap = await getDoc(userRef);
-    const cleanName = (preferredDisplayName || user.displayName || user.email.split('@')[0] || '고객')
-      .trim()
-      .slice(0, 40);
 
-    if (!snap.exists()) {
+  const existingPromise = inFlightProfileSync.get(user.uid);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const syncTask = (async () => {
+    const userPath = `users/${user.uid}`;
+    const userRef = doc(db, 'users', user.uid);
+
+    let exists = false;
+    try {
+      const snap = await getDoc(userRef);
+      exists = snap.exists();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, userPath);
+    }
+
+    if (exists) return;
+
+    const cleanName = (preferredDisplayName || user.displayName || user.email?.split('@')[0] || '고객')
+      .trim()
+      .slice(0, 40) || '고객';
+
+    try {
       await setDoc(userRef, {
         uid: user.uid,
         displayName: cleanName,
@@ -80,10 +98,15 @@ export async function ensureUserProfile(user: User, preferredDisplayName?: strin
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, userPath);
     }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, userPath);
-  }
+  })().finally(() => {
+    inFlightProfileSync.delete(user.uid);
+  });
+
+  inFlightProfileSync.set(user.uid, syncTask);
+  return syncTask;
 }
 
 export async function checkIsAdmin(user: User | null): Promise<boolean> {

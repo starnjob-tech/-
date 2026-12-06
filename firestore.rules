@@ -137,7 +137,7 @@ service cloud.firestore {
       allow create: if isValidId(userId) &&
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
-        incoming().email == request.auth.token.email &&
+        incoming().email.lower() == request.auth.token.email.lower() &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
 
@@ -148,7 +148,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           (isOwner(userId) &&
-            incoming().email == existing().email &&
+            incoming().email.lower() == existing().email.lower() &&
             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])) ||
           isAdmin()
         );
