@@ -1,37 +1,45 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, PhoneCall } from 'lucide-react';
-import { HERO_SLIDES } from '../data/products';
+import { ArrowRight, ChevronLeft, ChevronRight, PhoneCall, SlidersHorizontal } from 'lucide-react';
+import { useSite } from '../contexts/SiteContext';
+import { MediaRenderer } from './MediaRenderer';
 
 interface HeroSectionProps {
   onNavigate: (href: string) => void;
 }
 
-const SLIDE_INTERVAL_MS = 3000;
-
 export function HeroSection({ onNavigate }: HeroSectionProps) {
+  const { siteConfig, isAdmin, setAdminPanelOpen } = useSite();
+  const slides = siteConfig.heroSlides;
+  const intervalMs = Math.min(30, Math.max(1, siteConfig.heroTransitionSec || 3)) * 1000;
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (isPaused || HERO_SLIDES.length <= 1) return;
+    if (activeIndex >= slides.length) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, slides.length]);
+
+  useEffect(() => {
+    if (isPaused || slides.length <= 1) return;
 
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, SLIDE_INTERVAL_MS);
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, intervalMs);
 
     return () => window.clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, slides.length, intervalMs]);
 
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+    setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    setActiveIndex((prev) => (prev + 1) % slides.length);
   };
 
-  const currentSlide = HERO_SLIDES[activeIndex];
+  const currentSlide = slides[activeIndex] || slides[0];
 
   return (
     <section
@@ -89,43 +97,45 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Right Column: Auto-Rotating 3-Second Hero Showcase Carousel */}
+          {/* Right Column: Auto-Rotating Dynamic Hero Showcase Carousel */}
           <div
             className="lg:col-span-6 relative min-h-[300px] sm:min-h-[390px] lg:min-h-[460px]"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
             <div className="relative h-full w-full overflow-hidden rounded-sm border border-[#C5A059]/25 bg-[#1E110B]">
-              {HERO_SLIDES.map((slide, idx) => {
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setAdminPanelOpen(true)}
+                  className="absolute top-3 right-3 z-[4] inline-flex items-center gap-1.5 bg-[#1E110B]/85 hover:bg-[#2C1A12] border border-[#C5A059]/60 px-3 py-1.5 text-[11px] font-medium text-[#FAF6F0] rounded-sm transition-colors cursor-pointer"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#C5A059]" />
+                  <span>미디어·전환시간 설정 ({siteConfig.heroTransitionSec}초)</span>
+                </button>
+              )}
+
+              {slides.map((slide, idx) => {
                 const isActive = idx === activeIndex;
-                const hasFailed = failedSlides[idx];
 
                 return (
                   <div
-                    key={slide.src}
+                    key={slide.id}
                     aria-hidden={!isActive}
                     className={`absolute inset-0 transition-opacity duration-500 ease-out ${
                       isActive ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none'
                     }`}
                   >
-                    {!hasFailed ? (
-                      <img
-                        src={slide.src}
-                        alt={slide.alt}
-                        referrerPolicy="no-referrer"
-                        onError={() =>
-                          setFailedSlides((prev) => ({ ...prev, [idx]: true }))
-                        }
-                        className="h-full w-full object-cover object-center"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#2C1A12] via-[#3A2419] to-[#1E110B]">
-                        <span className="font-[family-name:var(--font-display)] text-2xl tracking-[0.18em] text-[#C5A059]">
-                          PAVEDOSSI
-                        </span>
-                        <p className="mt-2 text-sm text-[#E6DDD1]">{slide.caption}</p>
-                      </div>
-                    )}
+                    <MediaRenderer
+                      mediaType={slide.mediaType}
+                      src={slide.src}
+                      mediaAssetId={slide.mediaAssetId}
+                      alt={slide.alt}
+                      caption={slide.caption}
+                      objectFit="cover"
+                      autoPlay
+                      isActive={isActive}
+                    />
                   </div>
                 );
               })}
@@ -140,16 +150,16 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <div className="absolute bottom-3.5 left-4 right-4 z-[3] flex items-end justify-between gap-4">
                 <div className="min-w-0">
                   <p className="truncate text-xs sm:text-[13px] font-medium text-[#FAF6F0]">
-                    {currentSlide.caption}
+                    {currentSlide?.caption || ''}
                   </p>
-                  <div className="mt-2 flex items-center gap-1.5" role="tablist" aria-label="메인 쇼케이스 이미지 선택">
-                    {HERO_SLIDES.map((slide, idx) => (
+                  <div className="mt-2 flex items-center gap-1.5" role="tablist" aria-label="메인 쇼케이스 선택">
+                    {slides.map((slide, idx) => (
                       <button
-                        key={slide.src}
+                        key={slide.id}
                         type="button"
                         role="tab"
                         aria-selected={idx === activeIndex}
-                        aria-label={`${idx + 1}번째 이미지 보기`}
+                        aria-label={`${idx + 1}번째 쇼케이스 보기`}
                         onClick={() => setActiveIndex(idx)}
                         className={`h-1.5 rounded-none transition-all cursor-pointer ${
                           idx === activeIndex
@@ -163,13 +173,13 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
 
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="text-[11px] font-medium text-[#E6DDD1] tabular-nums">
-                    {String(activeIndex + 1).padStart(2, '0')} / {String(HERO_SLIDES.length).padStart(2, '0')}
+                    {String(activeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={handlePrev}
-                      aria-label="이전 이미지"
+                      aria-label="이전 미디어"
                       className="inline-flex h-8 w-8 items-center justify-center border border-[#FAF6F0]/25 bg-[#1E110B]/60 text-[#FAF6F0] rounded-sm hover:border-[#C5A059] transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" />
@@ -177,7 +187,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                     <button
                       type="button"
                       onClick={handleNext}
-                      aria-label="다음 이미지"
+                      aria-label="다음 미디어"
                       className="inline-flex h-8 w-8 items-center justify-center border border-[#FAF6F0]/25 bg-[#1E110B]/60 text-[#FAF6F0] rounded-sm hover:border-[#C5A059] transition-colors cursor-pointer"
                     >
                       <ChevronRight className="h-4 w-4" />

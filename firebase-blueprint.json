@@ -202,6 +202,73 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global homepage showcase media, transition interval, and product price/media overrides managed by admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["main"],
+          "maxLength": 16
+        },
+        "heroTransitionSec": {
+          "type": "number"
+        },
+        "heroSlides": {
+          "type": "array"
+        },
+        "productOverrides": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": ["id", "heroTransitionSec", "heroSlides", "productOverrides", "updatedAt", "updatedBy"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Admin-uploaded compressed image or short looping video clip referenced by SiteConfig.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm"],
+          "maxLength": 40
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 900000
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "mimeType", "dataUrl", "fileName", "createdBy", "createdAt"]
     }
   },
   "firestore": {
@@ -220,6 +287,14 @@
     "/inquiries/{inquiryId}/privateData/{accessKey}": {
       "schema": { "$ref": "#/entities/InquiryPrivateData" },
       "description": "Secret inquiry body and reply protected by salted SHA-256 accessKey, owner UID, or admin role."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable, admin-writable homepage showcase media, slide interval, and product price overrides."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Compressed image and short video assets uploaded by admin, individually readable by valid assetId."
     }
   }
 }

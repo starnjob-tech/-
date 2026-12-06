@@ -1,15 +1,19 @@
-import { useState } from 'react';
-import type { Product } from '../data/products';
+import type { ManagedProduct } from '../contexts/SiteContext';
+import { MediaRenderer } from './MediaRenderer';
 
 interface ProductVisualProps {
-  product: Product;
+  product: ManagedProduct;
   className?: string;
   hoverZoom?: boolean;
+  controls?: boolean;
 }
 
-export function ProductVisual({ product, className = '', hoverZoom = false }: ProductVisualProps) {
-  const [imgFailed, setImgFailed] = useState(false);
-
+export function ProductVisual({
+  product,
+  className = '',
+  hoverZoom = false,
+  controls = false,
+}: ProductVisualProps) {
   if (product.visualVariant === 'ribbon-vector') {
     return (
       <div
@@ -147,7 +151,7 @@ export function ProductVisual({ product, className = '', hoverZoom = false }: Pr
     );
   }
 
-  const isContain = product.imageFit === 'contain';
+  const isContain = product.imageFit === 'contain' && (!product.mediaType || product.mediaType === 'image');
 
   return (
     <div
@@ -155,15 +159,21 @@ export function ProductVisual({ product, className = '', hoverZoom = false }: Pr
         isContain ? 'bg-[#FFFFFF]' : 'bg-[#EFE8DC]'
       } ${className}`}
     >
-      {product.imageUrl && !imgFailed ? (
-        <img
+      {product.imageUrl ? (
+        <MediaRenderer
+          mediaType={product.mediaType || 'image'}
           src={product.imageUrl}
+          mediaAssetId={product.mediaAssetId}
           alt={product.imageAlt}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className={`h-full w-full ${
-            isContain ? 'object-contain p-2 sm:p-3' : 'object-cover object-center'
-          } ${hoverZoom ? 'transition-transform duration-300 ease-out group-hover:scale-[1.03]' : ''}`}
+          caption={product.name}
+          objectFit={isContain ? 'contain' : 'cover'}
+          autoPlay={!controls}
+          controls={controls}
+          className={
+            hoverZoom && (!product.mediaType || product.mediaType === 'image')
+              ? 'transition-transform duration-300 ease-out group-hover:scale-[1.03]'
+              : ''
+          }
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#3A2419] to-[#2C1A12] p-6 text-center">

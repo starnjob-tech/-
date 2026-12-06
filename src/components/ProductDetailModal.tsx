@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { ExternalLink, PhoneCall, X } from 'lucide-react';
-import { OFFICIAL_STORES, type Product } from '../data/products';
+import { OFFICIAL_STORES } from '../data/products';
+import type { ManagedProduct } from '../contexts/SiteContext';
+import { formatKRW } from '../utils/media';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductDetailModalProps {
-  product: Product | null;
+  product: ManagedProduct | null;
   onClose: () => void;
   onInquire: () => void;
 }
@@ -30,6 +32,8 @@ export function ProductDetailModal({ product, onClose, onInquire }: ProductDetai
   }, [product, onClose]);
 
   if (!product) return null;
+
+  const priceLabel = product.showPrice ? formatKRW(product.priceKRW) : '';
 
   return (
     <div
@@ -62,13 +66,21 @@ export function ProductDetailModal({ product, onClose, onInquire }: ProductDetai
 
         {/* Main Modal Body */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-5 sm:p-7">
-          {/* Left Column: Product Imagery & Spec */}
+          {/* Left Column: Product Imagery / Video & Spec */}
           <div className="lg:col-span-5 flex flex-col">
             <div className="overflow-hidden rounded-sm border border-[#2C1A12]/10">
-              <ProductVisual product={product} />
+              <ProductVisual product={product} controls={product.mediaType === 'video'} />
             </div>
 
             <div className="mt-4 pt-4 border-t border-[#2C1A12]/10 space-y-2 text-xs text-[#4A3429]">
+              {priceLabel && (
+                <div className="flex justify-between gap-4 pb-1 border-b border-[#2C1A12]/8">
+                  <span className="text-[#6E5649] shrink-0">판매가 안내</span>
+                  <span className="text-right text-sm font-semibold text-[#2C1A12] tabular-nums">
+                    {priceLabel}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between gap-4">
                 <span className="text-[#6E5649] shrink-0">구성 및 규격</span>
                 <span className="text-right font-medium text-[#2C1A12]">{product.packageSpec}</span>

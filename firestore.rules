@@ -124,6 +124,41 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSiteConfig(data, configId) {
+      return data.keys().hasAll([
+          'id', 'heroTransitionSec', 'heroSlides', 'productOverrides', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'heroTransitionSec', 'heroSlides', 'productOverrides', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.id is string && data.id == configId && configId == 'main' &&
+        data.heroTransitionSec is number && data.heroTransitionSec >= 1 && data.heroTransitionSec <= 30 &&
+        data.heroSlides is list && data.heroSlides.size() >= 1 && data.heroSlides.size() <= 20 &&
+        data.heroSlides[0] is map &&
+        data.heroSlides[0].keys().hasAll(['id', 'mediaType', 'src', 'alt', 'caption']) &&
+        data.heroSlides[0].keys().hasOnly(['id', 'mediaType', 'src', 'alt', 'caption', 'mediaAssetId']) &&
+        data.heroSlides[0].mediaType in ['image', 'video', 'youtube'] &&
+        data.heroSlides[0].src is string && data.heroSlides[0].src.size() >= 1 && data.heroSlides[0].src.size() <= 1000 &&
+        data.heroSlides[0].alt is string && data.heroSlides[0].alt.size() <= 200 &&
+        data.heroSlides[0].caption is string && data.heroSlides[0].caption.size() <= 200 &&
+        data.productOverrides is map && data.productOverrides.size() <= 30 &&
+        data.updatedAt is timestamp &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128;
+    }
+
+    function isValidMediaAsset(data, assetId) {
+      return data.keys().hasAll(['id', 'mimeType', 'dataUrl', 'fileName', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'mimeType', 'dataUrl', 'fileName', 'createdBy', 'createdAt']) &&
+        data.id is string && data.id == assetId && isValidId(data.id) &&
+        data.mimeType is string &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'] &&
+        data.dataUrl is string && data.dataUrl.size() >= 20 && data.dataUrl.size() <= 900000 &&
+        data.dataUrl.matches('^data:(image/(jpeg|png|webp|gif)|video/(mp4|webm));base64,[A-Za-z0-9+/=]+$') &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120 &&
+        data.createdBy is string && data.createdBy == request.auth.uid && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
     // 4. Connection Health Check Document
     match /test/{docId} {
       allow get: if docId == 'connection';
@@ -293,6 +328,41 @@ service cloud.firestore {
             (isVerifiedUser() && existing().authorUid == request.auth.uid)
           );
       }
+    }
+
+    // 9. Global Homepage CMS Configuration (Public single-doc read, Admin-only write)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if isAdmin();
+
+      allow create: if isValidId(configId) &&
+        configId == 'main' &&
+        isAdmin() &&
+        isValidSiteConfig(incoming(), configId) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(configId) &&
+        configId == 'main' &&
+        isAdmin() &&
+        isValidSiteConfig(incoming(), configId) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // 10. Admin-Uploaded Media Assets (Compressed images & short looping clips)
+    match /mediaAssets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(assetId) &&
+        isAdmin() &&
+        isValidMediaAsset(incoming(), assetId) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(assetId) && isAdmin();
     }
   }
 }
