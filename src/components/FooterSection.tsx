@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Check, Copy, MapPin, Phone, QrCode, Share2 } from 'lucide-react';
+import { useCart } from '../contexts/CartContext';
 import { COMPANY_INFO } from '../data/products';
 import { QrCodeModal } from './QrCodeModal';
 
 export function FooterSection() {
+  const { setPolicyTab } = useCart();
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
@@ -180,16 +182,44 @@ export function FooterSection() {
           </div>
         </div>
 
-        {/* Bottom Copyright Bar */}
-        <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#B6A596]">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-[family-name:var(--font-display)] tracking-[0.14em] text-[#FAF6F0]">
-              PAVEDOSSI
-            </span>
+        {/* Bottom Legal Policy & Copyright Bar */}
+        <div className="pt-7 flex flex-col gap-4 text-xs text-[#B6A596]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-4 border-b border-[#FAF6F0]/10">
+            <button
+              type="button"
+              onClick={() => setPolicyTab('terms')}
+              className="text-[#E6DDD1] hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              이용약관
+            </button>
             <span aria-hidden="true">·</span>
-            <span>{COMPANY_INFO.copyright}</span>
+            <button
+              type="button"
+              onClick={() => setPolicyTab('privacy')}
+              className="font-semibold text-[#FAF6F0] hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              개인정보처리방침
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => setPolicyTab('refund')}
+              className="text-[#E6DDD1] hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              교환·환불 및 청약철회 규정 (신선·냉동식품 기준)
+            </button>
           </div>
-          <span>온라인 스토어 및 회원 서비스 추후 오픈 예정</span>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-[family-name:var(--font-display)] tracking-[0.14em] text-[#FAF6F0]">
+                PAVEDOSSI
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{COMPANY_INFO.copyright}</span>
+            </div>
+            <span>전자결제(PG) 가맹 연동 준비 중 · 냉동·냉장 콜드체인 출고</span>
+          </div>
         </div>
       </div>
 

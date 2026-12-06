@@ -14,10 +14,12 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   UserCheck,
   X,
 } from 'lucide-react';
+import { useSite } from '../contexts/SiteContext';
 import { auth } from '../lib/firebase';
 import {
   checkIsAdmin,
@@ -53,6 +55,7 @@ function formatBoardDate(ts: InquiryPost['createdAt']): string {
 }
 
 export function InquirySection() {
+  const { openAdminPanel } = useSite();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -572,6 +575,16 @@ export function InquirySection() {
                       : `${user.displayName || user.email?.split('@')[0] || '회원'}님`}
                   </span>
                 </div>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => openAdminPanel('hero')}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#C5A059]/60 bg-[#FFFFFF] hover:border-[#C5A059] px-3.5 py-2 text-xs font-semibold text-[#2C1A12] rounded-sm transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#87662A]" />
+                    <span>미디어·가격 관리</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => void signOut(auth)}

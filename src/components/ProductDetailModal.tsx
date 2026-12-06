@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { ExternalLink, PhoneCall, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink, Minus, PhoneCall, Plus, ShoppingBag, X } from 'lucide-react';
+import { useCart } from '../contexts/CartContext';
 import { OFFICIAL_STORES } from '../data/products';
 import type { ManagedProduct } from '../contexts/SiteContext';
 import { formatKRW } from '../utils/media';
@@ -12,8 +13,12 @@ interface ProductDetailModalProps {
 }
 
 export function ProductDetailModal({ product, onClose, onInquire }: ProductDetailModalProps) {
+  const { addToCart, setCartOpen } = useCart();
+  const [qty, setQty] = useState(1);
+
   useEffect(() => {
     if (!product) return;
+    setQty(1);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -34,6 +39,12 @@ export function ProductDetailModal({ product, onClose, onInquire }: ProductDetai
   if (!product) return null;
 
   const priceLabel = product.showPrice ? formatKRW(product.priceKRW) : '';
+
+  const handleAddAndOpenCart = () => {
+    addToCart(product.id, qty);
+    onClose();
+    setCartOpen(true);
+  };
 
   return (
     <div
@@ -144,9 +155,45 @@ export function ProductDetailModal({ product, onClose, onInquire }: ProductDetai
 
             {/* Bottom Modal Action Row */}
             <div className="mt-6 pt-5 border-t border-[#2C1A12]/12 space-y-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-[#FFFFFF] border border-[#2C1A12]/12 p-3 rounded-sm">
+                <div className="inline-flex items-center justify-between border border-[#2C1A12]/20 rounded-sm bg-[#FAF6F0] px-1">
+                  <button
+                    type="button"
+                    onClick={() => setQty((prev) => Math.max(1, prev - 1))}
+                    aria-label="수량 줄이기"
+                    className="inline-flex h-9 w-9 items-center justify-center text-[#2C1A12] cursor-pointer"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="w-10 text-center text-sm font-semibold tabular-nums">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((prev) => Math.min(99, prev + 1))}
+                    aria-label="수량 늘리기"
+                    className="inline-flex h-9 w-9 items-center justify-center text-[#2C1A12] cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddAndOpenCart}
+                  className="flex-1 inline-flex min-h-[42px] items-center justify-center gap-2 bg-[#C5A059] hover:bg-[#D4B370] px-4 py-2 text-xs sm:text-sm font-semibold text-[#1E110B] rounded-sm transition-colors cursor-pointer"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>
+                    장바구니 담기
+                    {product.priceKRW ? ` (${formatKRW(product.priceKRW * qty)})` : ''}
+                  </span>
+                </button>
+              </div>
+
               <div>
                 <p className="text-[11px] font-semibold tracking-wide text-[#87662A]">
-                  공식 입점 스토어에서 바로 구매 (자사몰 준비중)
+                  공식 입점 스토어에서 바로 구매 (카드 결제 · 네이버페이)
                 </p>
                 <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {OFFICIAL_STORES.map((store) => (

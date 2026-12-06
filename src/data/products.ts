@@ -33,6 +33,7 @@ export interface Product {
   // Reserved fields for future online checkout & admin inventory management
   inquiryOnly: boolean;
   priceKRW?: number;
+  showPrice?: boolean;
   isFeatured?: boolean;
 }
 
@@ -127,6 +128,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: false,
     flavorTone: 'dark',
     inquiryOnly: true,
+    priceKRW: 25000,
+    showPrice: true,
     isFeatured: true,
   },
   {
@@ -158,6 +161,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: false,
     flavorTone: 'milk',
     inquiryOnly: true,
+    priceKRW: 25000,
+    showPrice: true,
     isFeatured: true,
   },
   {
@@ -189,6 +194,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: false,
     flavorTone: 'matcha',
     inquiryOnly: true,
+    priceKRW: 26000,
+    showPrice: true,
     isFeatured: true,
   },
   {
@@ -220,6 +227,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: true,
     flavorTone: 'dark',
     inquiryOnly: true,
+    priceKRW: 29000,
+    showPrice: true,
     isFeatured: true,
   },
   {
@@ -251,6 +260,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: true,
     flavorTone: 'milk',
     inquiryOnly: true,
+    priceKRW: 29000,
+    showPrice: true,
     isFeatured: false,
   },
   {
@@ -282,6 +293,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: true,
     flavorTone: 'matcha',
     inquiryOnly: true,
+    priceKRW: 30000,
+    showPrice: true,
     isFeatured: false,
   },
   {
@@ -312,6 +325,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: false,
     flavorTone: 'accessory',
     inquiryOnly: true,
+    priceKRW: 3500,
+    showPrice: true,
     isFeatured: false,
   },
   {
@@ -342,6 +357,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: false,
     flavorTone: 'accessory',
     inquiryOnly: true,
+    priceKRW: 2000,
+    showPrice: true,
     isFeatured: false,
   },
   {
@@ -372,6 +389,8 @@ export const PRODUCTS: Product[] = [
     isHwaseongEdition: false,
     flavorTone: 'accessory',
     inquiryOnly: true,
+    priceKRW: 1000,
+    showPrice: true,
     isFeatured: false,
   },
 ];

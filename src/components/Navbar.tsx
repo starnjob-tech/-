@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
+import { ChevronDown, ExternalLink, Menu, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
+import { useCart } from '../contexts/CartContext';
+import { useSite } from '../contexts/SiteContext';
 import { OFFICIAL_STORES } from '../data/products';
 
 const NAV_LINKS = [
@@ -15,6 +17,8 @@ interface NavbarProps {
 }
 
 export function Navbar({ onNavigate }: NavbarProps) {
+  const { isAdmin, openAdminPanel } = useSite();
+  const { totalQuantity, setCartOpen } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [storeMenuOpen, setStoreMenuOpen] = useState(false);
   const storeMenuRef = useRef<HTMLDivElement>(null);
@@ -83,8 +87,30 @@ export function Navbar({ onNavigate }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Official Store Selector Dropdown & Mobile Toggle */}
+        {/* Zone 3: Admin Quick Control, Official Store Selector Dropdown & Mobile Toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => openAdminPanel('hero')}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#FAF6F0] bg-[#2C1A12] hover:bg-[#3E261B] border border-[#C5A059]/60 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#C5A059]" />
+              <span>사이트 관리</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            aria-label={`장바구니 열기 (${totalQuantity}개)`}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#2C1A12] bg-[#FFFFFF] border border-[#2C1A12]/15 hover:border-[#C5A059] rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <ShoppingBag className="h-3.5 w-3.5 text-[#87662A]" />
+            <span className="hidden sm:inline">장바구니</span>
+            {totalQuantity > 0 && (
+              <span className="font-semibold text-[#87662A] tabular-nums">({totalQuantity})</span>
+            )}
+          </button>
           <div ref={storeMenuRef} className="relative hidden sm:block">
             <button
               type="button"
@@ -188,6 +214,19 @@ export function Navbar({ onNavigate }: NavbarProps) {
                 </a>
               ))}
             </div>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openAdminPanel('hero');
+                }}
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 bg-[#F3ECE2] border border-[#C5A059]/60 px-4 py-2.5 text-xs font-semibold text-[#2C1A12] rounded-sm cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#87662A]" />
+                <span>관리자 미디어 · 상품 가격 설정</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={(e) => handleLinkClick(e, '#contact')}

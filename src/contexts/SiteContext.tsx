@@ -24,6 +24,8 @@ export interface ManagedProduct extends Product {
   showPrice?: boolean;
 }
 
+export type AdminPanelTab = 'hero' | 'products';
+
 interface SiteContextValue {
   user: User | null;
   authReady: boolean;
@@ -34,6 +36,9 @@ interface SiteContextValue {
   refreshSiteConfig: () => Promise<void>;
   adminPanelOpen: boolean;
   setAdminPanelOpen: (open: boolean) => void;
+  adminPanelTab: AdminPanelTab;
+  setAdminPanelTab: (tab: AdminPanelTab) => void;
+  openAdminPanel: (tab?: AdminPanelTab) => void;
 }
 
 const SiteContext = createContext<SiteContextValue | null>(null);
@@ -45,6 +50,12 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const [siteConfig, setSiteConfig] = useState<SiteConfigData>(() => getDefaultSiteConfig());
   const [configLoaded, setConfigLoaded] = useState(false);
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
+  const [adminPanelTab, setAdminPanelTab] = useState<AdminPanelTab>('hero');
+
+  const openAdminPanel = useCallback((tab: AdminPanelTab = 'hero') => {
+    setAdminPanelTab(tab);
+    setAdminPanelOpen(true);
+  }, []);
 
   const refreshSiteConfig = useCallback(async () => {
     try {
@@ -82,20 +93,21 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     return PRODUCTS.map((product) => {
       const override = siteConfig.productOverrides[product.id];
       if (!override) return product;
+      const effectivePrice =
+        typeof override.priceKRW === 'number'
+          ? override.priceKRW
+          : override.priceKRW === null
+          ? undefined
+          : product.priceKRW;
       return {
         ...product,
         name: override.name || product.name,
         shortDescription: override.shortDescription || product.shortDescription,
-        priceKRW:
-          typeof override.priceKRW === 'number'
-            ? override.priceKRW
-            : override.priceKRW === null
-            ? undefined
-            : product.priceKRW,
+        priceKRW: effectivePrice,
         showPrice:
           typeof override.showPrice === 'boolean'
             ? override.showPrice
-            : typeof override.priceKRW === 'number' && override.priceKRW > 0,
+            : product.showPrice ?? (typeof effectivePrice === 'number' && effectivePrice > 0),
         imageUrl: override.mediaUrl || product.imageUrl,
         mediaType: override.mediaType || 'image',
         mediaAssetId: override.mediaAssetId,
@@ -116,6 +128,9 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         refreshSiteConfig,
         adminPanelOpen,
         setAdminPanelOpen,
+        adminPanelTab,
+        setAdminPanelTab,
+        openAdminPanel,
       }}
     >
       {children}

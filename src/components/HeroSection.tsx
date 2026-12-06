@@ -8,7 +8,7 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onNavigate }: HeroSectionProps) {
-  const { siteConfig, isAdmin, setAdminPanelOpen } = useSite();
+  const { siteConfig, isAdmin, openAdminPanel } = useSite();
   const slides = siteConfig.heroSlides;
   const intervalMs = Math.min(30, Math.max(1, siteConfig.heroTransitionSec || 3)) * 1000;
 
@@ -107,7 +107,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               {isAdmin && (
                 <button
                   type="button"
-                  onClick={() => setAdminPanelOpen(true)}
+                  onClick={() => openAdminPanel('hero')}
                   className="absolute top-3 right-3 z-[4] inline-flex items-center gap-1.5 bg-[#1E110B]/85 hover:bg-[#2C1A12] border border-[#C5A059]/60 px-3 py-1.5 text-[11px] font-medium text-[#FAF6F0] rounded-sm transition-colors cursor-pointer"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5 text-[#C5A059]" />
