@@ -535,19 +535,19 @@ export function InquirySection() {
   return (
     <section
       id="inquiry"
-      className="bg-[#F3ECE2] py-16 sm:py-20 lg:py-24 border-b border-[#2C1A12]/10"
+      className="bg-[#F3ECE2] py-18 sm:py-24 lg:py-28 border-b border-[#2C1A12]/10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header & Account Status Row */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#2C1A12]/12">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#87662A]">
-              CUSTOMER INQUIRY BOARD
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-[#87662A]">
+              CUSTOMER INQUIRY SALON
             </p>
-            <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold leading-snug text-[#2C1A12]">
+            <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl sm:text-4xl font-medium leading-[1.25] text-[#2C1A12]">
               고객 문의 게시판
             </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#5C4438]">
+            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#5C4438]">
               제품, 기업 답례품, 냉동·냉장 보관 및 배송에 관한 궁금한 점을 남겨주세요.
               회원가입은 물론 비회원도 별도 비밀번호를 설정하여 안전하게 문의하실 수 있습니다.
             </p>

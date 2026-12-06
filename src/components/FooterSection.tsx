@@ -33,7 +33,7 @@ export function FooterSection() {
   return (
     <footer
       id="contact"
-      className="bg-[#1E110B] text-[#FAF6F0] pt-16 sm:pt-20 pb-20 lg:pb-12"
+      className="bg-[#140A06] text-[#FAF6F0] pt-18 sm:pt-24 pb-20 lg:pb-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Inquiry & Company Overview Grid */}
@@ -41,10 +41,10 @@ export function FooterSection() {
           {/* Left Column: Direct Purchase & B2B Partnership Contact */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#C5A059]">
-                COMPANY & INQUIRY
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-[#C5A059]">
+                ATELIER &amp; CONCIERGE
               </p>
-              <h2 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-semibold text-[#FAF6F0]">
+              <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-medium text-[#FAF6F0]">
                 회사 소개 및 제휴·구입 문의
               </h2>
               <p className="mt-3 text-sm leading-[1.7] text-[#D7C9B8]">
