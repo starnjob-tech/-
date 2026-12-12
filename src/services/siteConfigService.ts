@@ -34,7 +34,7 @@ const mediaAssetCache = new Map<string, string>();
 
 export function getDefaultSiteConfig(): SiteConfigData {
   return {
-    heroTransitionSec: 3,
+    heroTransitionSec: 6,
     heroSlides: HERO_SLIDES.map((slide, idx) => ({
       id: `default_slide_${idx + 1}`,
       mediaType: 'image',
@@ -57,7 +57,7 @@ export async function fetchSiteConfig(): Promise<SiteConfigData> {
 
     const rawSec = Number(data.heroTransitionSec);
     const heroTransitionSec =
-      Number.isFinite(rawSec) && rawSec >= 1 && rawSec <= 30 ? Math.round(rawSec) : 3;
+      Number.isFinite(rawSec) && rawSec >= 1 && rawSec <= 30 ? Math.round(rawSec) : 6;
 
     const rawSlides = Array.isArray(data.heroSlides) ? data.heroSlides : [];
     const heroSlides: HeroSlideConfig[] = rawSlides
@@ -133,7 +133,7 @@ export async function fetchSiteConfig(): Promise<SiteConfigData> {
 }
 
 export async function saveSiteConfig(config: SiteConfigData, adminUid: string): Promise<void> {
-  const clampedSec = Math.min(30, Math.max(1, Math.round(config.heroTransitionSec || 3)));
+  const clampedSec = Math.min(30, Math.max(1, Math.round(config.heroTransitionSec || 6)));
   const cleanedSlides = config.heroSlides
     .slice(0, 20)
     .map((slide, idx) => {

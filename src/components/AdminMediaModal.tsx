@@ -416,7 +416,7 @@ export function AdminMediaModal() {
                         onChange={(e) =>
                           setDraft((prev) => ({
                             ...prev,
-                            heroTransitionSec: Math.min(30, Math.max(1, Number(e.target.value) || 3)),
+                            heroTransitionSec: Math.min(30, Math.max(1, Number(e.target.value) || 6)),
                           }))
                         }
                         aria-label="전환 시간(초)"

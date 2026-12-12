@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, SlidersHorizontal } from 'lucide-react';
-import heroAtmosphereImg from '../assets/images/hero_cacao_velvet_wide_1796577409713.jpg';
+import heroAtmosphereImg from '../assets/images/hero_pave_flat_bars_wide_1797034250378.jpg';
 import { useSite } from '../contexts/SiteContext';
 import { MediaRenderer } from './MediaRenderer';
 
@@ -11,7 +11,7 @@ interface HeroSectionProps {
 export function HeroSection({ onNavigate }: HeroSectionProps) {
   const { siteConfig, isAdmin, openAdminPanel } = useSite();
   const slides = siteConfig.heroSlides;
-  const intervalSec = Math.min(30, Math.max(1, siteConfig.heroTransitionSec || 3));
+  const intervalSec = Math.min(30, Math.max(1, siteConfig.heroTransitionSec || 6));
   const intervalMs = intervalSec * 1000;
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -53,10 +53,10 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         <img
           src={heroAtmosphereImg}
           alt=""
-          className="h-full w-full object-cover object-center opacity-28 scale-[1.02]"
+          className="h-full w-full object-cover object-center opacity-58 scale-x-[-1.02] scale-y-[1.02]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#140A06] via-[#140A06]/82 to-[#140A06]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#140A06] via-transparent to-[#140A06]/70" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#140A06]/70 via-[#140A06]/34 to-[#140A06]/42" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#140A06]/75 via-transparent to-[#140A06]/35" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 min-h-[78vh] lg:min-h-[84vh] flex items-center">
@@ -65,12 +65,12 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           <div className="lg:col-span-6 flex flex-col justify-center">
             <div className="flex items-center gap-3">
               <span className="h-[1px] w-8 bg-[#C5A059]" aria-hidden="true" />
-              <p className="text-[11px] sm:text-xs font-medium tracking-[0.22em] text-[#C5A059]">
+              <p className="text-[11px] sm:text-xs font-medium tracking-[0.22em] text-[#C5A059] drop-shadow-[0_1px_6px_rgba(12,5,2,0.6)]">
                 SUWON ATELIER · SINCE 2020
               </p>
             </div>
 
-            <h1 className="mt-5 font-[family-name:var(--font-display)] text-[2.15rem] sm:text-5xl lg:text-[3.35rem] font-medium leading-[1.2] tracking-[-0.02em] text-[#FAF6F0]">
+            <h1 className="mt-5 font-[family-name:var(--font-display)] text-[2.15rem] sm:text-5xl lg:text-[3.35rem] font-medium leading-[1.2] tracking-[-0.02em] text-[#FAF6F0] drop-shadow-[0_2px_12px_rgba(12,5,2,0.55)]">
               혀끝의 온도 32℃,
               <br />
               천천히 녹아내리는
@@ -78,7 +78,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               <span className="italic text-[#E9D19C] font-normal">100%</span> 카카오버터의 여운
             </h1>
 
-            <p className="mt-6 text-[15px] sm:text-base leading-[1.82] text-[#E6DDD1]/90 max-w-lg font-light">
+            <p className="mt-6 text-[15px] sm:text-base leading-[1.82] text-[#F2EAE0] max-w-lg font-light drop-shadow-[0_1px_8px_rgba(12,5,2,0.55)]">
               팜유와 경화유, 보존제를 단 1%도 허락하지 않은 정직한 수제 가나슈.
               벨기에·프랑스산 원재료의 순수한 밸런스로 빚어낸 프리미엄 생초콜릿 메종, 파베도씨입니다.
             </p>
